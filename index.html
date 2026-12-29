@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark" data-theme-mode="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0b0c10">
+  <meta name="description" content="EVA Control Center — панель управления голосовым ассистентом EVA REBORN.">
+  <meta name="referrer" content="no-referrer">
+  <title>EVA Control Center</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('eva.theme.v1');
+        var mode = (saved === 'light' || saved === 'dark' || saved === 'auto') ? saved : 'auto';
+        var light = mode === 'light' || (mode === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+        document.documentElement.dataset.theme = light ? 'light' : 'dark';
+        document.documentElement.dataset.themeMode = mode;
+      } catch (e) { /* localStorage may be unavailable */ }
+    })();
+  </script>
+  <script src="assets/js/icons.js?v=2.0.1c" defer></script>
+  <script src="assets/js/theme.js?v=2.0.1c" defer></script>
+  <script src="assets/js/ui.js?v=2.0.1c" defer></script>
+  <script src="assets/js/api.js?v=2.0.1c" defer></script>
+  <script src="assets/js/player.js?v=2.0.1c" defer></script>
+  <script src="assets/js/settings.js?v=2.0.1c" defer></script>
+  <script src="assets/js/home.js?v=2.0.1c" defer></script>
+  <script src="assets/js/ai.js?v=2.0.1c" defer></script>
+  <script src="assets/js/voice.js?v=2.0.1c" defer></script>
+  <script src="assets/js/personality.js?v=2.0.1c" defer></script>
+  <script src="assets/js/memory.js?v=2.0.1c" defer></script>
+  <script src="assets/js/radio.js?v=2.0.1c" defer></script>
+  <script src="assets/js/news.js?v=2.0.1c" defer></script>
+  <script src="assets/js/podcasts.js?v=2.0.1c" defer></script>
+  <script src="assets/js/music.js?v=2.0.1c" defer></script>
+  <script src="assets/js/automation.js?v=2.0.1c" defer></script>
+  <script src="assets/js/system.js?v=2.0.1c" defer></script>
+  <script src="assets/js/eva.js?v=2.0.1c" defer></script>
+  <script src="assets/js/music-hub.js?v=2.0.1c" defer></script>
+  <script src="assets/js/news-hub.js?v=2.0.1c" defer></script>
+  <script src="assets/js/settings-hub.js?v=2.0.1c" defer></script>
+  <script src="assets/js/app.js?v=2.0.1c" defer></script>
+</head>
+<body>
+  <div id="app">
+    <!-- Загрузка / проверка подключения -->
+    <section id="boot-screen" class="screen boot-screen" aria-label="Проверка подключения">
+      <span class="brand-logo brand-logo--xl" aria-hidden="true"><span></span></span>
+      <p class="brand-eyebrow">EVA REBORN</p>
+      <h1 class="boot-title">EVA Control Center</h1>
+      <div class="boot-status" role="status" aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="boot-text">Проверка подключения…</span>
+      </div>
+    </section>
+
+    <!-- Подключение к панели (удалённый режим / file://) -->
+    <main id="connection-screen" class="screen connection-screen" hidden>
+      <section class="screen-card connection-card" aria-labelledby="conn-title">
+        <div class="brand-row">
+          <span class="brand-logo brand-logo--lg" aria-hidden="true"><span></span></span>
+          <div>
+            <p class="brand-eyebrow">EVA REBORN</p>
+            <h1 id="conn-title">Центр управления</h1>
+          </div>
+        </div>
+        <p class="lede" id="conn-subtitle">Подключение к панели EVA.</p>
+        <div id="conn-alert" class="alert" role="alert" hidden></div>
+        <form id="conn-form" class="form-stack" novalidate hidden>
+          <label class="field" for="conn-base">
+            <span class="field__label">Адрес панели</span>
+            <input id="conn-base" class="input" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="http://&lt;адрес-спикера&gt;:8787" aria-describedby="conn-base-hint">
+            <span class="field__hint" id="conn-base-hint">Адрес панели в домашней сети. В браузере сохраняется только адрес — без кодов доступа и ключей.</span>
+          </label>
+          <button id="conn-check" class="btn btn--primary" type="submit">Проверить подключение</button>
+        </form>
+        <div id="conn-local" class="conn-local" hidden>
+          <p class="muted small">Адрес панели определяется автоматически:</p>
+          <code id="conn-local-base" class="code"></code>
+        </div>
+        <div id="conn-status" class="conn-status" role="status" aria-live="polite"></div>
+        <div class="conn-actions">
+          <button id="conn-retry" class="btn btn--primary" type="button" hidden>Проверить снова</button>
+          <a id="conn-open-local" class="btn btn--ghost" target="_blank" rel="noopener noreferrer" hidden>Открыть локальную панель</a>
+        </div>
+        <div id="conn-mode-note" class="conn-note" hidden></div>
+        <div class="conn-foot">
+          <button id="conn-switch-mode" class="link-btn" type="button" hidden></button>
+        </div>
+      </section>
+      <p class="screen-note">EVA REBORN · панель управления станцией</p>
+    </main>
+
+    <!-- Вход / первичная настройка -->
+    <main id="auth-screen" class="screen auth-screen" hidden>
+      <section class="screen-card auth-card" aria-labelledby="auth-title">
+        <div class="brand-row">
+          <span class="brand-logo brand-logo--lg" aria-hidden="true"><span></span></span>
+          <div>
+            <p class="brand-eyebrow">EVA REBORN</p>
+            <h1 id="auth-title">Вход в панель</h1>
+          </div>
+        </div>
+        <p class="lede" id="auth-subtitle"></p>
+        <div id="auth-alert" class="alert" role="alert" hidden></div>
+
+        <form id="login-form" class="form-stack" method="post" novalidate hidden>
+          <label class="field" for="login-passcode">
+            <span class="field__label">Код доступа</span>
+            <input id="login-passcode" class="input" type="password" name="passcode" autocomplete="current-password" required placeholder="Введите код доступа">
+          </label>
+          <button id="login-submit" class="btn btn--primary" type="submit">Войти</button>
+        </form>
+
+        <form id="setup-form" class="form-stack" method="post" novalidate hidden>
+          <label class="field" for="setup-pairing">
+            <span class="field__label">Код сопряжения</span>
+            <input id="setup-pairing" class="input" type="text" name="pairing_code" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" required placeholder="Код с экрана станции">
+            <span class="field__hint">Показывается на экране станции при первом запуске.</span>
+          </label>
+          <label class="field" for="setup-passcode">
+            <span class="field__label">Новый код доступа</span>
+            <input id="setup-passcode" class="input" type="password" name="passcode" autocomplete="new-password" required placeholder="Придумайте код доступа">
+          </label>
+          <label class="field" for="setup-device">
+            <span class="field__label">Имя устройства</span>
+            <input id="setup-device" class="input" type="text" name="device_name" autocomplete="off" required placeholder="Например, EVA Station">
+          </label>
+          <button id="setup-submit" class="btn btn--primary" type="submit">Настроить панель</button>
+        </form>
+
+        <div class="auth-foot">
+          <a id="auth-open-local" class="btn btn--ghost" target="_blank" rel="noopener noreferrer" hidden>Открыть локальную панель</a>
+          <button id="auth-back" class="link-btn" type="button">← Изменить подключение</button>
+        </div>
+        <p class="screen-note screen-note--left">Коды доступа и API-ключи не сохраняются в браузере.</p>
+      </section>
+    </main>
+
+    <!-- Приложение -->
+    <div id="shell" class="app-shell" hidden>
+      <aside class="sidebar" aria-label="Боковая навигация">
+        <button class="side-brand" id="side-brand" type="button" aria-label="EVA Control Center — на главную">
+          <span class="brand-logo" aria-hidden="true"><span></span></span>
+          <span class="side-brand__text"><strong>EVA REBORN</strong><span>Control Center</span></span>
+        </button>
+        <div class="side-conn" aria-live="polite">
+          <span class="status-dot" id="side-conn-dot"></span>
+          <span id="side-conn-text">Проверка…</span>
+        </div>
+        <nav id="sidebar-nav" class="side-nav" aria-label="Разделы"></nav>
+        <div class="side-foot">
+          <div class="side-device">
+            <span class="side-device__name" id="side-device">EVA</span>
+            <span class="side-device__ver" id="side-version"></span>
+          </div>
+          <button id="sidebar-logout" class="btn btn--ghost btn--sm" type="button">Выйти</button>
+        </div>
+      </aside>
+
+      <div class="layout">
+        <header class="topbar">
+          <div class="topbar__title">
+            <p id="page-title" class="topbar__title-text">Главная</p>
+            <p id="page-sub" class="topbar__sub">EVA Control Center</p>
+          </div>
+          <div class="topbar__actions">
+            <span class="pill pill--neutral conn-pill" id="conn-pill" title="Соединение с API панели">
+              <span class="status-dot" id="conn-pill-dot"></span><span id="conn-pill-text">Проверка…</span>
+            </span>
+            <button id="btn-theme" class="btn btn--icon" type="button" aria-label="Переключить тему"><span id="btn-theme-icon"></span></button>
+            <button id="btn-settings" class="btn btn--icon" type="button" aria-label="Настройки"><span id="btn-settings-icon"></span></button>
+          </div>
+        </header>
+        <div id="offline-banner" class="offline-banner" role="status" hidden>
+          <span class="offline-banner__text">Нет связи с панелью EVA. Данные не обновляются.</span>
+          <button id="offline-retry" class="btn btn--soft btn--sm" type="button">Повторить</button>
+        </div>
+        <main id="view" class="view" tabindex="-1"></main>
+      </div>
+
+      <nav id="bottom-nav" class="bottom-nav" aria-label="Мобильная навигация"></nav>
+    </div>
+  </div>
+
+  <dialog id="modal" class="modal" aria-label="Подтверждение"></dialog>
+  <dialog id="v2-dialog" class="modal modal--wide" aria-label="Расширенные настройки"></dialog>
+  <div id="toasts" class="toasts" role="region" aria-live="polite" aria-label="Уведомления"></div>
+
+  <noscript>
+    <div class="noscript">Для работы EVA Control Center включите JavaScript.</div>
+  </noscript>
+</body>
+</html>
